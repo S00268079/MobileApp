@@ -12,6 +12,8 @@ import com.example.mobileapp.screens.ItemDetailsScreen
 import com.example.mobileapp.screens.MyListingsScreen
 import com.example.mobileapp.screens.SavedListingsScreen
 import com.example.mobileapp.screens.SettingsScreen
+import com.example.mobileapp.viewmodel.ListingViewModel
+
 
 sealed class Screen(val route: String) {
     object Home : Screen("home")
@@ -25,7 +27,7 @@ sealed class Screen(val route: String) {
 }
 
 @Composable
-fun AppNavGraph(){
+fun AppNavGraph(listingViewModel: ListingViewModel){
     val navController = rememberNavController()
 
     NavHost(
@@ -33,8 +35,13 @@ fun AppNavGraph(){
         startDestination = Screen.Home.route
     )
     {
-        composable(Screen.Home.route){
-            HomeScreen()
+        composable(Screen.Home.route) {
+            HomeScreen(
+                onAddListingClick = {
+                    navController.navigate(Screen.AddListing.route)
+                },
+                listingViewModel = listingViewModel
+            )
         }
         composable(Screen.AddListing.route) {
             AddListingScreen()

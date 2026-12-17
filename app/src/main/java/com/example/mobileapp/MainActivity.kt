@@ -11,37 +11,42 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.example.mobileapp.navigation.AppNavGraph
 import com.example.mobileapp.ui.theme.MobileAppTheme
+import androidx.room.Room
+import com.example.mobileapp.data.AppDatabase
+import com.example.mobileapp.repository.ListingRepository
+import androidx.lifecycle.ViewModelProvider
+import com.example.mobileapp.viewmodel.ListingViewModel
+import com.example.mobileapp.viewmodel.ListingViewModelFactory
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        //Create the room database
+        val database = Room.databaseBuilder(
+            applicationContext,
+            AppDatabase::class.java,
+            "marketplace_database"
+        ).build()
+
+        //Connect the repository to the database
+        val repository = ListingRepository(
+            database.listingDao()
+        )
+        val listingViewModel = ViewModelProvider(
+            this,
+            ListingViewModelFactory(repository)
+        )[ListingViewModel::class.java]
+
         setContent {
             MobileAppTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                AppNavGraph(listingViewModel = listingViewModel)
+
             }
         }
     }
 }
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    MobileAppTheme {
-        Greeting("Android")
-    }
-}

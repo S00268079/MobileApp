@@ -7,7 +7,7 @@ import com.example.mobileapp.repository.ListingRepository
 import kotlinx.coroutines.launch
 
 class ListingViewModel(private val repository: ListingRepository) : ViewModel() {
-    val listing = repository.getAllListings()
+    val listings = repository.getAllListings()
 
     fun addListing(listing: Listing) {
         viewModelScope.launch {
