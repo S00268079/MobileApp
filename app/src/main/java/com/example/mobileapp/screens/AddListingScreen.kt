@@ -13,6 +13,24 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Button
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.mobileapp.viewmodel.CameraPreviewViewModel
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.fillMaxSize
+
 
 
 @Composable
@@ -27,18 +45,45 @@ fun AddListingScreen() {
     var price by rememberSaveable {
         mutableStateOf("")
     }
+    var showCamera by rememberSaveable {
+        mutableStateOf(false)
+    }
+    val context = LocalContext.current
+
+    val cameraPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) {
+        isGranted ->
+        if (isGranted){
+            //Camera permission granted
+            showCamera = true
+        } else{
+            //Camera permission denied
+            showCamera = false
+        }
+    }
     Column(
-        modifier = Modifier.padding(16.dp)
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(20.dp)
     ){
-        Text("Add New Listing")
+        Text("Add New Listing",
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.primary)
+
+        Spacer(modifier = Modifier.height(24.dp))
 
         OutlinedTextField(
             value = title,
             onValueChange = {title = it},
             label = {Text("Item Title")},
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true
+            singleLine = true,
+            shape = RoundedCornerShape(16.dp)
         )
+
+        Spacer(modifier = Modifier.height(12.dp))
 
         OutlinedTextField(
             value = description,
@@ -48,6 +93,8 @@ fun AddListingScreen() {
             minLines = 3
         )
 
+        Spacer(modifier = Modifier.height(12.dp))
+
         OutlinedTextField(
             value = price,
             onValueChange = {price = it},
@@ -56,13 +103,40 @@ fun AddListingScreen() {
             singleLine = true
         )
 
+        Spacer(modifier = Modifier.height(12.dp))
+
         Button(
             onClick = {
-                //Photo functionality will go here
-            }
+                if (ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.CAMERA
+                    ) == PackageManager.PERMISSION_GRANTED
+                ) {
+                    // Camera permission already granted
+                    showCamera = true
+                } else {
+                    cameraPermissionLauncher.launch(
+                        Manifest.permission.CAMERA
+                    )
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp)
+
         ){
             Text("Add Photo")
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+        //Shows camera status
+        if (showCamera){
+            val cameraViewModel: CameraPreviewViewModel = viewModel()
 
+            CameraPreviewScreen(
+                viewModel = cameraViewModel,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(250.dp)
+            )
         }
 
     }
