@@ -19,6 +19,7 @@ import com.example.mobileapp.repository.ListingRepository
 import androidx.lifecycle.ViewModelProvider
 import com.example.mobileapp.viewmodel.ListingViewModel
 import com.example.mobileapp.viewmodel.ListingViewModelFactory
+import com.example.mobileapp.data.MIGRATION_1_2
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -30,7 +31,9 @@ class MainActivity : ComponentActivity() {
             applicationContext,
             AppDatabase::class.java,
             "marketplace_database"
-        ).build()
+
+        ).addMigrations(MIGRATION_1_2)
+            .build()
 
         //Connect the repository to the database
         val repository = ListingRepository(
@@ -42,8 +45,10 @@ class MainActivity : ComponentActivity() {
         )[ListingViewModel::class.java]
 
         setContent {
-            MobileAppTheme {
+            MobileAppTheme() {
                 AppNavGraph(listingViewModel = listingViewModel)
+
+
 
             }
         }

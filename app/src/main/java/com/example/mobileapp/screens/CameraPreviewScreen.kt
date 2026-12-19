@@ -13,10 +13,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
 
 @Composable
 fun CameraPreviewScreen(viewModel: CameraPreviewViewModel,
-                        modifier: Modifier = Modifier
+                        modifier: Modifier = Modifier,
+                        onPhotoSaved: (String) -> Unit,
+                        onError: (String) -> Unit
 ) {
 
     val surfaceRequest by viewModel.surfaceRequests.collectAsState()
@@ -30,11 +36,31 @@ fun CameraPreviewScreen(viewModel: CameraPreviewViewModel,
             lifecycleOwner
         )
     }
-    surfaceRequest?.let { request ->
-        CameraXViewfinder(
-            surfaceRequest = request,
-            modifier = modifier.fillMaxSize()
-                .clip(RoundedCornerShape(20.dp))
-        )
+    Column(
+        modifier = modifier
+    ) {
+        surfaceRequest?.let { request ->
+            CameraXViewfinder(
+                surfaceRequest = request,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .clip(RoundedCornerShape(20.dp))
+            )
+        }
+
+        Button(
+            onClick = {
+                viewModel.takePhoto(
+                    context = context,
+                    onPhotoSaved = onPhotoSaved,
+                    onError = onError
+                )
+            },
+            enabled = surfaceRequest != null,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Take Photo")
+        }
     }
 }

@@ -25,16 +25,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.background
+import com.example.mobileapp.viewmodel.ListingViewModel
+import com.example.mobileapp.data.Listing
 
 
 
 @Composable
-fun AddListingScreen() {
+fun AddListingScreen(listingViewModel: ListingViewModel) {
 
     var title by rememberSaveable {
         mutableStateOf("")
@@ -48,6 +49,13 @@ fun AddListingScreen() {
     var showCamera by rememberSaveable {
         mutableStateOf(false)
     }
+    var saveError by rememberSaveable {
+        mutableStateOf("")
+    }
+    var imageUri by rememberSaveable {
+        mutableStateOf("")
+    }
+
     val context = LocalContext.current
 
     val cameraPermissionLauncher = rememberLauncherForActivityResult(
@@ -65,6 +73,7 @@ fun AddListingScreen() {
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
             .padding(20.dp)
     ){
@@ -135,10 +144,57 @@ fun AddListingScreen() {
                 viewModel = cameraViewModel,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(250.dp)
+                    .height(250.dp),
+
+                onPhotoSaved = { uri ->
+                    imageUri = uri
+                    showCamera = false
+                    saveError = ""
+                },
+
+                onError = { message ->
+                    saveError = message
+                }
             )
         }
+        Spacer(modifier = Modifier.height(20.dp))
 
+        Button(
+            onClick = {
+                // We will connect database saving here
+                val priceValue = price.trim().toDoubleOrNull()
+
+                if (title.isBlank() || description.isBlank()) {
+                    saveError = "Please enter a title and description."
+                } else if (priceValue == null ||
+                    !priceValue.isFinite() ||
+                    priceValue < 0.0) {
+                    saveError = "Please enter a valid price."
+                } else {
+                    saveError = ""
+
+                    val newListing = Listing(
+                        title = title.trim(),
+                        description = description.trim(),
+                        price = priceValue,
+                        imageUri = imageUri
+                    )
+
+                    listingViewModel.addListing(newListing)
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp)
+        ) {
+            Text("Save Listing")
+        }
+
+        if (saveError.isNotEmpty()) {
+            Text(
+                text = saveError,
+                color = MaterialTheme.colorScheme.error
+            )
+        }
     }
 
 }

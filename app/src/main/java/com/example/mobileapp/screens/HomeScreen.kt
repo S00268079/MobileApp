@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.ui.unit.dp
-import androidx.compose.material3.Button
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,11 +21,16 @@ import com.example.mobileapp.viewmodel.ListingViewModel
 import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.ui.layout.layout
+import androidx.compose.foundation.background
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+
+
 
 @Composable
 fun HomeScreen(onAddListingClick : () -> Unit,
-               listingViewModel: ListingViewModel)
+               listingViewModel: ListingViewModel,
+               onListingClick: (Int) -> Unit)
 {
     var searchQuery by rememberSaveable {
         mutableStateOf("")
@@ -42,12 +46,14 @@ fun HomeScreen(onAddListingClick : () -> Unit,
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
             .padding(16.dp)
     ) {
 
         Text(
             text = "Campus Marketplace",
-            style = MaterialTheme.typography.headlineMedium
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.primary
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -59,11 +65,6 @@ fun HomeScreen(onAddListingClick : () -> Unit,
             modifier = Modifier.fillMaxWidth(),
             singleLine = true
         )
-        Button(
-            onClick = onAddListingClick
-        ) {
-            Text("Add New Listing")
-        }
 
         //Display number of listings in the database
         Text("Listings in database: ${listings.size}")
@@ -79,28 +80,57 @@ fun HomeScreen(onAddListingClick : () -> Unit,
     } else if (filteredListings.isEmpty()) {
             Text("No matching listings found")
     }else {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-        ) {
-            items(filteredListings) { listing ->
-                Card(
-                    modifier = Modifier.fillMaxWidth()
-                        .padding(vertical = 8.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp)
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            ) {
+                items(filteredListings) { listing ->
+                    Card(
+                        onClick = {
+                            onListingClick(listing.id)
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp)
                     ) {
-                        Text(listing.title)
+                        Column(
+                            modifier = Modifier.padding(16.dp)
+                        ) {
+                            Text(
+                                text = listing.title,
+                                style = MaterialTheme.typography.titleMedium
+                            )
 
-                        Text("€${listing.price}")
+                            Text(
+                                text = "€${listing.price}",
+                                color = MaterialTheme.colorScheme.primary
+                            )
 
-                        Text(listing.description)
+                            Text(
+                                text = listing.description,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+
+                        }
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        Button(
+                            onClick = {
+                                listingViewModel.updateListing(
+                                    listing.copy(isSaved = !listing.isSaved)
+                                )
+                            }
+                        ) {
+                            Text(
+                                if (listing.isSaved) "Remove from Saved"
+                                else "Save Listing"
+                            )
+                        }
                     }
                 }
             }
-        }
         }
 
 

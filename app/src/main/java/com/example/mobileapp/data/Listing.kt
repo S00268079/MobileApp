@@ -11,5 +11,6 @@ data class Listing(
     val title: String,
     val description: String,
     val price: Double,
-    val imageUri: String
+    val imageUri: String,
+    val isSaved: Boolean = false
 )

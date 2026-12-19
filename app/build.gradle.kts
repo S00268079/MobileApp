@@ -74,4 +74,7 @@ dependencies {
     implementation("androidx.camera:camera-lifecycle:1.7.0")
     implementation("androidx.camera:camera-view:1.7.0")
     implementation("androidx.camera:camera-compose:1.7.0")
+
+    implementation("androidx.compose.material:material-icons-extended")
+
 }
