@@ -7,8 +7,10 @@ import androidx.room.RoomDatabase
     entities = [Listing::class],
     version = 2
 )
-
+//main database class that extends RoomDatabase
 abstract class AppDatabase : RoomDatabase() {
 
+    //provides access to the listingDao
+    //Allows the app to add, update, delete and retrieve listings
     abstract fun listingDao(): ListingDao
 }

@@ -21,31 +21,39 @@ import com.example.mobileapp.viewmodel.ListingViewModel
 import com.example.mobileapp.viewmodel.ListingViewModelFactory
 import com.example.mobileapp.data.MIGRATION_1_2
 
+//Main activity that starts the Campus Swap app
 class MainActivity : ComponentActivity() {
+    //called when the app activity is created
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        //allows the app to display content edge to edge
         enableEdgeToEdge()
 
-        //Create the room database
+        //Create the room database for storing marketplace listings
         val database = Room.databaseBuilder(
             applicationContext,
             AppDatabase::class.java,
             "marketplace_database"
-
+        //adds the migrations from database version 1 to version 2
         ).addMigrations(MIGRATION_1_2)
             .build()
 
-        //Connect the repository to the database
+        //Creates the repository and connects it to the listingDao
         val repository = ListingRepository(
             database.listingDao()
         )
+        //creates the ListingViewModel using the ViewModel factory
+        //Passes the repository to the ViewModel
         val listingViewModel = ViewModelProvider(
             this,
             ListingViewModelFactory(repository)
         )[ListingViewModel::class.java]
 
+
         setContent {
+            //applies the custom app theme and colors
             MobileAppTheme() {
+                //allows screens to access and manage listing data
                 AppNavGraph(listingViewModel = listingViewModel)
 
 
